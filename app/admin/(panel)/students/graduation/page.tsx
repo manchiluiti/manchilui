@@ -24,7 +24,10 @@ export default async function GraduationAdmin({ searchParams }: { searchParams: 
     <>
       <div className="ahead">
         <div><p className="eyebrow" style={{ fontSize: ".72rem" }}><Link href="/admin/students">Students</Link> / Graduation</p><h1>Graduation fee</h1></div>
-        <div className="tile" style={{ padding: "12px 18px" }}><div className="k">Paid</div><div className="v" style={{ fontSize: "1.4rem" }}>{paidCount} of {all.length}</div></div>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <Link className="btn btn-navy btn-sm" href={`/admin/students/graduation/report${intake ? `?intake=${encodeURIComponent(intake)}` : ""}`}>Print paid list</Link>
+          <div className="tile" style={{ padding: "12px 18px" }}><div className="k">Paid</div><div className="v" style={{ fontSize: "1.4rem" }}>{paidCount} of {all.length}</div></div>
+        </div>
       </div>
       <div className="grid2" style={{ gap: 20, alignItems: "start", marginBottom: 16 }}>
         <p className="hint" style={{ margin: 0 }}>Tick students who have paid the K{fee.toLocaleString()} graduation fee, set the date paid, then <b>Save</b>. They can then print a graduation receipt from the portal&apos;s Graduation page. The portal also shows whether tuition, other fees and requirements are cleared.</p>

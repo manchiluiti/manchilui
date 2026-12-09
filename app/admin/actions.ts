@@ -721,8 +721,8 @@ async function logSms(sb: Sb, row: Record<string, unknown>) {
   await sb.from("sms_log").insert(row);
 }
 
-/** (a) Balance reminder for one owing student. At most one per student per 24 hours. */
-async function remindStudent(sb: Sb, studentId: string, settings?: { balance_reminder_template?: string | null; balance_due_date?: string | null }): Promise<{ ok: boolean; msg: string }> {
+/** (a) Balance reminder for one owing student. Manual sends can be repeated; bulk sends are throttled. */
+async function remindStudent(sb: Sb, studentId: string, settings?: { balance_reminder_template?: string | null; balance_due_date?: string | null }, allowRepeat = false): Promise<{ ok: boolean; msg: string }> {
   const { data: s } = await sb.from("students").select("id,full_name,student_no,status,student_accounts(fees_balance,other_balance,phone)").eq("id", studentId).maybeSingle();
   if (!s) return { ok: false, msg: "Student not found." };
   const acc = s.student_accounts as unknown as { fees_balance: number; other_balance?: number; phone: string | null } | null;
@@ -733,7 +733,7 @@ async function remindStudent(sb: Sb, studentId: string, settings?: { balance_rem
   const since = new Date(Date.now() - 24 * 3600e3).toISOString();
   const { count } = await sb.from("sms_log").select("id", { count: "exact", head: true })
     .eq("student_id", studentId).eq("kind", "balance_reminder").eq("status", "sent").gte("created_at", since);
-  if ((count ?? 0) > 0) return { ok: false, msg: `${s.full_name} was already reminded in the last 24 hours.` };
+  if (!allowRepeat && (count ?? 0) > 0) return { ok: false, msg: `${s.full_name} was already reminded in the last 24 hours.` };
   const message = customBalanceReminder(s.full_name, bal, settings?.balance_due_date || DEFAULT_BALANCE_DUE_DATE, settings?.balance_reminder_template || DEFAULT_BALANCE_REMINDER_TEMPLATE);
   const r = await sendSms(to, message);
   await logSms(sb, { kind: "balance_reminder", student_id: studentId, to_phone: to, message, status: r.ok ? "sent" : "failed", detail: r.detail, cost: r.cost ?? null });
@@ -745,7 +745,7 @@ export async function sendBalanceReminder(studentId: string, _: FormState): Prom
     const { supabase } = await requireManagement();
     const { data: st } = await supabase.from("app_settings").select("sms_enabled,balance_reminder_template,balance_due_date").maybeSingle();
     if (!st?.sms_enabled) return { error: "SMS is switched off. Turn it on in Admin > Settings." };
-    const r = await remindStudent(supabase, studentId, st);
+    const r = await remindStudent(supabase, studentId, st, true);
     refresh();
     return r.ok ? { ok: r.msg } : { error: r.msg };
   } catch (e) {

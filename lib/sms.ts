@@ -17,6 +17,16 @@ const officePhone = SITE.phone.replace(/\s/g, "").replace("+260", "0");
 const k = (n: number) => `K${Number(n).toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const first = (name: string) => name.trim().split(/\s+/)[0];
 
+export const DEFAULT_BALANCE_REMINDER_TEMPLATE = "Dear [Name], this is a reminder from Manchilui Training Institute. Your outstanding tuition balance is [amount]. Please clear it by [due date] to avoid disruption to your studies. Pay via Airtel: 0970615997 or visit the office. Thank you.";
+export const DEFAULT_BALANCE_DUE_DATE = "15th December";
+
+export function customBalanceReminder(name: string, balance: number, dueDate = DEFAULT_BALANCE_DUE_DATE, template = DEFAULT_BALANCE_REMINDER_TEMPLATE) {
+  return template
+    .replace(/\[name\]/gi, first(name))
+    .replace(/\[amount\]/gi, k(balance))
+    .replace(/\[due date\]/gi, dueDate.trim());
+}
+
 export const templates = {
   balanceReminder: (name: string, balance: number) =>
     `Manchilui Training Institute: Dear ${first(name)}, your fees balance is ${k(balance)}. Kindly pay at the office. Enquiries ${officePhone}.`,

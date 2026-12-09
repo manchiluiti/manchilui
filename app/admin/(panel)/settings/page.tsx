@@ -5,6 +5,7 @@ import { addFeeItem, removeFeeItem, saveFeeItem } from "../../actions";
 import { feeItems } from "@/lib/otherFees";
 import { addCalendarPeriod, disconnectDrive, moveFilesToDrive, removeCalendarPeriod, saveSettings, sendTestSms } from "../../actions";
 import { driveConfigured } from "@/lib/drive";
+import { DEFAULT_BALANCE_DUE_DATE, DEFAULT_BALANCE_REMINDER_TEMPLATE } from "@/lib/sms";
 
 const KIND: Record<string, string> = { balance_reminder: "Balance reminder", monthly_reminder: "Monthly reminder", salary_paid: "Salary paid", test: "Test" };
 const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Lusaka" });
@@ -120,6 +121,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
                     {Array.from({ length: 28 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}{n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : n === 21 ? "st" : n === 22 ? "nd" : n === 23 ? "rd" : "th"} of each month</option>)}
                   </select>
                 </div>
+                <h3 className="subhead">Balance reminder message</h3>
+                <div className="field"><label htmlFor="due-date">Payment due date in message</label><input id="due-date" name="balance_due_date" defaultValue={s?.balance_due_date ?? DEFAULT_BALANCE_DUE_DATE} placeholder="e.g. 15th December" /></div>
+                <div className="field"><label htmlFor="balance-template">SMS message</label><textarea id="balance-template" name="balance_reminder_template" rows={5} maxLength={500} defaultValue={s?.balance_reminder_template ?? DEFAULT_BALANCE_REMINDER_TEMPLATE} /></div>
+                <p className="hint">Use [Name], [amount], and [due date] where those values should appear. This message is used by the student reminder button and automatic monthly reminders. Keep it concise to limit SMS costs.</p>
                 <h3 className="subhead">Fees</h3>
                 <div className="field"><label htmlFor="tf">Tuition fee per student (K)</label><input id="tf" name="tuition_fee" inputMode="decimal" defaultValue={String((s as { tuition_fee?: number } | null)?.tuition_fee ?? 6000)} /></div>
                 <h3 className="subhead">Statutory deductions on payslips</h3>

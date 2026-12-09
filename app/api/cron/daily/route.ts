@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { monthLabel, normalizePhone, sendSms, templates } from "@/lib/sms";
+import { customBalanceReminder, DEFAULT_BALANCE_DUE_DATE, DEFAULT_BALANCE_REMINDER_TEMPLATE, normalizePhone, sendSms } from "@/lib/sms";
 import { clearOldRejected, getAccount, moveAllPending } from "@/lib/drive";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   if (!key) return NextResponse.json({ error: "SUPABASE_SERVICE_ROLE_KEY missing" }, { status: 500 });
   const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, { auth: { persistSession: false } });
 
-  const { data: settings } = await sb.from("app_settings").select("sms_enabled,reminder_day").maybeSingle();
+  const { data: settings } = await sb.from("app_settings").select("sms_enabled,reminder_day,balance_reminder_template,balance_due_date").maybeSingle();
 
   const now = new Date(Date.now() + 2 * 3600e3); // Zambia time
   const today = now.toISOString().slice(0, 10);
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
     const to = normalizePhone(o.phone);
     if (!to) { skipped++; continue; }
     const st = o.students as unknown as { full_name: string };
-    const message = templates.monthlyReminder(st.full_name, Number(o.fees_balance) + Number(o.other_balance ?? 0), monthLabel(period));
+    const message = customBalanceReminder(st.full_name, Number(o.fees_balance) + Number(o.other_balance ?? 0), settings.balance_due_date || DEFAULT_BALANCE_DUE_DATE, settings.balance_reminder_template || DEFAULT_BALANCE_REMINDER_TEMPLATE);
     const r = await sendSms(to, message);
     await sb.from("sms_log").insert({
       kind: "monthly_reminder", student_id: o.student_id, period, to_phone: to, message,

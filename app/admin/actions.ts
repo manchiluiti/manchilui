@@ -9,7 +9,7 @@ import {
 } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { STUDENT_EMAIL_DOMAIN, STUDENT_ID_HINT, STUDENT_ID_RE, studentIdToEmail } from "@/lib/site";
-import { monthLabel, normalizePhone, sendSms, templates } from "@/lib/sms";
+import { customBalanceReminder, DEFAULT_BALANCE_DUE_DATE, DEFAULT_BALANCE_REMINDER_TEMPLATE, monthLabel, normalizePhone, sendSms, templates } from "@/lib/sms";
 
 export type FormState = { ok?: string; error?: string } | null;
 
@@ -722,7 +722,7 @@ async function logSms(sb: Sb, row: Record<string, unknown>) {
 }
 
 /** (a) Balance reminder for one owing student. At most one per student per 24 hours. */
-async function remindStudent(sb: Sb, studentId: string): Promise<{ ok: boolean; msg: string }> {
+async function remindStudent(sb: Sb, studentId: string, settings?: { balance_reminder_template?: string | null; balance_due_date?: string | null }): Promise<{ ok: boolean; msg: string }> {
   const { data: s } = await sb.from("students").select("id,full_name,student_no,status,student_accounts(fees_balance,other_balance,phone)").eq("id", studentId).maybeSingle();
   if (!s) return { ok: false, msg: "Student not found." };
   const acc = s.student_accounts as unknown as { fees_balance: number; other_balance?: number; phone: string | null } | null;
@@ -734,7 +734,7 @@ async function remindStudent(sb: Sb, studentId: string): Promise<{ ok: boolean; 
   const { count } = await sb.from("sms_log").select("id", { count: "exact", head: true })
     .eq("student_id", studentId).eq("kind", "balance_reminder").eq("status", "sent").gte("created_at", since);
   if ((count ?? 0) > 0) return { ok: false, msg: `${s.full_name} was already reminded in the last 24 hours.` };
-  const message = templates.balanceReminder(s.full_name, bal);
+  const message = customBalanceReminder(s.full_name, bal, settings?.balance_due_date || DEFAULT_BALANCE_DUE_DATE, settings?.balance_reminder_template || DEFAULT_BALANCE_REMINDER_TEMPLATE);
   const r = await sendSms(to, message);
   await logSms(sb, { kind: "balance_reminder", student_id: studentId, to_phone: to, message, status: r.ok ? "sent" : "failed", detail: r.detail, cost: r.cost ?? null });
   return { ok: r.ok, msg: r.ok ? `Reminder sent to ${s.full_name} (${to}).` : `Not sent: ${r.detail}` };
@@ -743,9 +743,9 @@ async function remindStudent(sb: Sb, studentId: string): Promise<{ ok: boolean; 
 export async function sendBalanceReminder(studentId: string, _: FormState): Promise<FormState> {
   try {
     const { supabase } = await requireManagement();
-    const { data: st } = await supabase.from("app_settings").select("sms_enabled").maybeSingle();
+    const { data: st } = await supabase.from("app_settings").select("sms_enabled,balance_reminder_template,balance_due_date").maybeSingle();
     if (!st?.sms_enabled) return { error: "SMS is switched off. Turn it on in Admin > Settings." };
-    const r = await remindStudent(supabase, studentId);
+    const r = await remindStudent(supabase, studentId, st);
     refresh();
     return r.ok ? { ok: r.msg } : { error: r.msg };
   } catch (e) {
@@ -756,12 +756,12 @@ export async function sendBalanceReminder(studentId: string, _: FormState): Prom
 export async function remindAllOwing(_: FormState): Promise<FormState> {
   try {
     const { supabase } = await requireManagement();
-    const { data: st } = await supabase.from("app_settings").select("sms_enabled").maybeSingle();
+    const { data: st } = await supabase.from("app_settings").select("sms_enabled,balance_reminder_template,balance_due_date").maybeSingle();
     if (!st?.sms_enabled) return { error: "SMS is switched off. Turn it on in Admin > Settings." };
     const { data: owing } = await supabase.from("student_accounts").select("student_id,fees_balance,other_balance,students!inner(status)").or("fees_balance.gt.0,other_balance.gt.0").in("students.status", ["Registered", "Pending"]);
     let sent = 0, skipped = 0;
     for (const o of (owing ?? []).slice(0, 300)) {
-      const r = await remindStudent(supabase, o.student_id);
+      const r = await remindStudent(supabase, o.student_id, st);
       if (r.ok) sent++; else skipped++;
     }
     refresh();
@@ -816,9 +816,15 @@ export async function saveSettings(_: FormState, fd: FormData): Promise<FormStat
     if (rates.some((r) => !(r >= 0 && r <= 100))) return { error: "Rates must be between 0 and 100%." };
     const tuition_fee = money(str(fd, "tuition_fee") || "6000");
     if (!(tuition_fee > 0)) return { error: "Tuition fee must be a number, for example 6000." };
+    const balance_reminder_template = str(fd, "balance_reminder_template");
+    const balance_due_date = str(fd, "balance_due_date");
+    if (!balance_reminder_template || balance_reminder_template.length > 500) return { error: "Enter an SMS reminder template no longer than 500 characters." };
+    if (!balance_reminder_template.toLowerCase().includes("[name]") || !balance_reminder_template.toLowerCase().includes("[amount]")) return { error: "The SMS template must include [Name] and [amount]." };
+    if (!balance_due_date || balance_due_date.length > 60) return { error: "Enter a due date of up to 60 characters." };
     const { error } = await supabase.from("app_settings").update({
       sms_enabled: fd.get("sms_enabled") === "on",
       reminder_day,
+      balance_reminder_template, balance_due_date,
       napsa_rate: rates[0], nhima_rate: rates[1], paye_rate: rates[2],
       results_statement_enabled: fd.get("results_statement_enabled") === "on",
       tuition_fee,

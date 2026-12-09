@@ -10,7 +10,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
   const { q = "", status = "", deleted, view: rawView = "current", intake = "" } = await searchParams;
   const view = rawView === "archived" || rawView === "owing" ? rawView : "current";
   const { supabase } = await managementPage();
-  let query = supabase.from("students").select("id,student_no,full_name,session,status,user_id,archived_at,student_accounts(fees_balance,other_balance)").order("student_no", { ascending: false });
+  let query = supabase.from("students").select("id,student_no,full_name,session,status,user_id,archived_at,student_accounts(fees_balance,other_balance,phone)").order("student_no", { ascending: false });
   query = view === "current" ? query.is("archived_at", null) : query.not("archived_at", "is", null);
   if (status) query = query.eq("status", status);
   if (intake) query = query.eq("session", intake);
@@ -73,7 +73,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
       {error && <div className="err">{error.message}</div>}
       <div className="tablewrap">
         <table className="table">
-          <thead><tr><th>Student ID</th><th>Name</th><th>Session</th><th>Status</th><th className="num">Balance</th><th>Login</th></tr></thead>
+          <thead><tr><th>Student ID</th><th>Name</th><th>Phone for SMS</th><th>Session</th><th>Status</th><th className="num">Balance</th><th>Login</th></tr></thead>
           <tbody>
             {(data ?? []).map((s) => {
               const bal = balOf(s);
@@ -82,6 +82,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
                 {[
                   <span key="id" className="idlink">{s.student_no}</span>,
                   <span key="n">{s.full_name}</span>,
+                  <span key="ph">{(s.student_accounts as { phone?: string | null } | null)?.phone || <span className="copy">Add in student details</span>}</span>,
                   <span key="se">{s.session}</span>,
                   <span key="st" className={`pill ${pillFor(s.status)}`}>{s.status}</span>,
                   <span key="b" style={{ color: bal > 0 ? "var(--warn)" : "var(--ok)" }}>{bal > 0 ? kwacha(bal) : "Paid"}</span>,
@@ -94,7 +95,7 @@ export default async function Students({ searchParams }: { searchParams: Promise
               </tr>
               );
             })}
-            {(data ?? []).length === 0 && <tr><td colSpan={6} className="muted-row">{q || status ? "No students match that search." : view === "current" ? "No current students. Add one, or check the Archived tab." : view === "owing" ? "No archived student owes anything." : "Nothing archived yet. Archive a finished intake from Intakes & archive."}</td></tr>}
+            {(data ?? []).length === 0 && <tr><td colSpan={7} className="muted-row">{q || status ? "No students match that search." : view === "current" ? "No current students. Add one, or check the Archived tab." : view === "owing" ? "No archived student owes anything." : "Nothing archived yet. Archive a finished intake from Intakes & archive."}</td></tr>}
           </tbody>
         </table>
       </div>

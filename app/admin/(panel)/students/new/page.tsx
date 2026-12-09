@@ -25,7 +25,7 @@ export default async function NewStudent() {
             <div className="fgrid">
               <div className="field"><label htmlFor="n-id">Student ID</label><input id="n-id" name="student_no" defaultValue={nextId} /></div>
               <div className="field"><label htmlFor="n-name">Full name</label><input id="n-name" name="full_name" autoComplete="off" /></div>
-              <div className="field"><label htmlFor="n-phone">Phone (optional)</label><input id="n-phone" name="phone" inputMode="tel" placeholder="+260" /></div>
+              <div className="field"><label htmlFor="n-phone">Phone number for SMS (optional)</label><input id="n-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+260 97 123 4567" /></div>
               <div className="field"><label htmlFor="n-session">Session</label><input id="n-session" name="session" list="intake-list" placeholder="August 2026 intake" /><IntakeList intakes={intakeNames} /></div>
               <div className="field"><label htmlFor="n-fees">Fees balance (K)</label><input id="n-fees" name="fees_balance" inputMode="decimal" defaultValue={String(fee)} /></div>
               <div className="field"><label htmlFor="n-pw">Portal password (optional)</label><PasswordInput id="n-pw" name="password" autoComplete="new-password" placeholder="Blank = student ID" /></div>

@@ -757,3 +757,20 @@ a.tile:hover { border-color: var(--orange); box-shadow: 0 4px 12px rgba(0,0,0,.0
   .hero-ui { left: 16px; right: 16px; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) { .hs .hs-img, .hs.on .hs-img { transform: none; transition: none; } .hs { transition: none; } }
+
+/* Management: clickable cards and contact dialog */
+button.tcard { display: block; padding: 0; text-align: inherit; font: inherit; color: inherit; cursor: pointer; transition: transform .15s, box-shadow .15s; }
+button.tcard:hover, button.tcard:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(11,31,77,.14); }
+.tmore { display: inline-block; margin-top: 10px; font-size: .85rem; font-weight: 700; color: var(--orange); }
+.tdialog { border: 0; padding: 0; border-radius: 20px; width: min(420px, calc(100vw - 32px)); box-shadow: 0 30px 80px rgba(0,0,0,.35); }
+.tdialog::backdrop { background: rgba(11,31,77,.55); backdrop-filter: blur(2px); }
+.tdlg { position: relative; padding: 28px 24px 24px; text-align: center; }
+.tclose { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: #F1F5F9; color: var(--navy); display: grid; place-items: center; cursor: pointer; }
+.tdlg-photo { position: relative; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; margin: 0 auto 12px; border: 4px solid var(--peach); }
+.tdlg h2 { font-size: 1.35rem; color: var(--navy); margin: 0 0 16px; }
+.trows { display: grid; gap: 10px; text-align: left; }
+.trow { display: flex; gap: 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; color: inherit; }
+a.trow:hover { border-color: var(--orange); background: #FFF7ED; }
+.trow svg { color: var(--orange); flex-shrink: 0; }
+.trow small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+.trow b { color: var(--navy); word-break: break-word; }

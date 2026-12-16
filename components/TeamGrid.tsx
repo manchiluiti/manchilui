@@ -6,6 +6,9 @@ import { SITE } from "@/lib/site";
 
 export type Person = { name: string; role: string; photo?: string; initials?: string; email?: string; phone?: string };
 
+/** Institute Gmail used for staff contact unless a person has their own. */
+const STAFF_EMAIL = "manchiluiti@gmail.com";
+
 const tel = (p: string) => `tel:${p.replace(/[^\d+]/g, "")}`;
 
 /** Management cards; clicking one opens the person's position and contact details. */
@@ -20,7 +23,7 @@ export default function TeamGrid({ people }: { people: Person[] }) {
     if (!open && d.open) d.close();
   }, [open]);
 
-  const email = open?.email ?? SITE.email;
+  const email = open?.email ?? STAFF_EMAIL;
   const phone = open?.phone ?? SITE.phone;
 
   return (
@@ -55,7 +58,7 @@ export default function TeamGrid({ people }: { people: Person[] }) {
             <div className="trows">
               <div className="trow"><IconUser size={20} /><div><small>Position</small><b>{open.role}</b></div></div>
               <a className="trow" href={tel(phone)}><IconPhone size={20} /><div><small>{open.phone ? "Phone" : "Phone (office)"}</small><b>{phone}</b></div></a>
-              <a className="trow" href={`mailto:${email}`}><IconMail size={20} /><div><small>{open.email ? "Email" : "Email (office)"}</small><b>{email}</b></div></a>
+              <a className="trow" href={`mailto:${email}`}><IconMail size={20} /><div><small>Email</small><b>{email}</b></div></a>
             </div>
           </div>
         )}

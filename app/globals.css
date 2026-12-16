@@ -715,3 +715,14 @@ a.tile:hover { border-color: var(--orange); box-shadow: 0 4px 12px rgba(0,0,0,.0
   .intake-bar { gap: 4px 8px; padding: 8px 14px; font-size: .86rem; line-height: 1.4; }
   .intake-bar .dot { display: none; }
 }
+
+/* Management team cards */
+.team { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+.team .tcard { width: 270px; }
+@media (max-width: 600px) { .team .tcard { width: 100%; max-width: 340px; } }
+.tcard { background: #fff; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 20px rgba(11,31,77,.06); }
+.tphoto { position: relative; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--peach), #FFE4D0); display: grid; place-items: center; }
+.tinit { font-size: 2.4rem; font-weight: 800; color: var(--orange); opacity: .7; }
+.tbody { padding: 16px 18px 20px; text-align: center; }
+.tbody h3 { font-size: 1.1rem; color: var(--navy); margin: 0; }
+.tbody .role { margin-top: 4px; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--orange); }

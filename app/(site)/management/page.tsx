@@ -7,6 +7,7 @@ export const metadata = { title: "Management", description: "The people who run 
 const PEOPLE: { name: string; role: string; photo?: string; initials?: string }[] = [
   { name: "Madam Jere", role: "Director / Principal", photo: "/team/madam-jere.jpg" },
   { name: "Mr Simon Phiri", role: "Training Manager, ICT", photo: "/team/simon-phiri.jpg" },
+  { name: "Mr P Chunga", role: "Lecturer", photo: "/team/p-chunga.jpg" },
 ];
 
 export default function Management() {

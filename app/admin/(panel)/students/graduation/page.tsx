@@ -1,8 +1,9 @@
 import Link from "next/link";
 import ActionForm from "@/components/ActionForm";
+import ConfirmDeleteButton from "@/components/ConfirmDeleteButton";
 import TableSearch from "@/components/TableSearch";
 import { managementPage } from "@/lib/admin";
-import { saveGraduationPayments, setGraduationFee } from "../../../actions";
+import { graduateIntake, saveGraduationPayments, setGraduationFee } from "../../../actions";
 
 type Row = { id: string; student_no: string; full_name: string; session: string; graduation_paid_on: string | null; student_accounts: { fees_balance: number; other_balance?: number } | null };
 
@@ -63,6 +64,34 @@ export default async function GraduationAdmin({ searchParams }: { searchParams: 
         </div>
         <p className="hint">Leave the date empty to use today&apos;s date.</p>
       </ActionForm>
+
+      <section className="rec" style={{ marginTop: 32 }}>
+        <div className="rec-h"><div><h2>After the graduation ceremony</h2><small className="sub">Close off an intake once its ceremony has taken place.</small></div></div>
+        <div className="rec-b" style={{ paddingBlock: 16, display: "grid", gap: 14 }}>
+          <p className="hint" style={{ margin: 0 }}>
+            Students who <b>paid the graduation fee</b> are marked <b>Completed</b> (graduated) and archived: they leave the everyday lists and keep read-only portal access with their results and receipts.
+            Students who <b>have not paid</b> stay on the current lists with their balances, so you can keep following up. When they pay later, tick them above and use the button again.
+          </p>
+          {intakes.map((i) => {
+            const n = all.filter((s) => s.session === i && s.graduation_paid_on).length;
+            const left = all.filter((s) => s.session === i && !s.graduation_paid_on).length;
+            return (
+              <div key={i} className="row" style={{ alignItems: "center" }}>
+                <div><b>{i}</b><small>{n} paid · {left} not paid</small></div>
+                {n > 0 ? (
+                  <ConfirmDeleteButton
+                    action={graduateIntake.bind(null, i)}
+                    variant="navy"
+                    busyLabel="Updating…"
+                    label={`Graduate ${n} paid student${n === 1 ? "" : "s"}`}
+                    confirmText={`Mark the ${n} student(s) in ${i} who paid the graduation fee as graduated (Completed) and archive them?\n\nThe ${left} who have not paid will stay on the current lists.`}
+                  />
+                ) : <span className="sub">Nobody paid yet</span>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
     </>
   );
 }

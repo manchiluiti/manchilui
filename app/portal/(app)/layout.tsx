@@ -52,7 +52,9 @@ export default async function PortalLayout({ children }: { children: React.React
       <div className="wrap pmain">
         {student.archived_at && (
           <div className="archived-note" style={{ position: "relative" }}>
-            Your intake ({student.session}) has finished, so this portal is now read-only. You can still view your results and fees. For a printed statement or receipt, visit the office or call {SITE.phone}.
+            {student.status === "Completed"
+              ? <>Congratulations on graduating! Your portal is now read-only. You can still view your results, fees and receipts. For a printed statement, visit the office or call {SITE.phone}.</>
+              : <>Your intake ({student.session}) has finished, so this portal is now read-only. You can still view your results and fees. For a printed statement or receipt, visit the office or call {SITE.phone}.</>}
           </div>
         )}
         {children}

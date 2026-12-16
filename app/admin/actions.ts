@@ -1388,3 +1388,23 @@ export async function setGraduationFee(_: FormState, fd: FormData): Promise<Form
     return fail(e);
   }
 }
+
+
+/** Graduation: paid students of an intake become Completed (graduated) and are archived. The rest stay current so their balances keep showing. */
+export async function graduateIntake(session: string): Promise<{ error?: string; ok?: string }> {
+  try {
+    const { supabase } = await requireManagement();
+    const { data, error } = await supabase
+      .from("students")
+      .update({ status: "Completed", archived_at: new Date().toISOString() })
+      .eq("session", session)
+      .not("graduation_paid_on", "is", null)
+      .is("archived_at", null)
+      .select("id");
+    if (error) return { error: error.message };
+    refresh();
+    return { ok: `${data?.length ?? 0} student(s) from ${session} marked as graduated and archived. Students who have not paid stay on the current lists.` };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Could not update. Try again." };
+  }
+}

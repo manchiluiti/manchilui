@@ -1,7 +1,7 @@
 import PageHeader from "@/components/PageHeader";
 import { IconCheck, IconEye, IconShield, IconTarget } from "@/components/Icons";
 
-export const metadata = { title: "About Us" };
+export const metadata = { title: "About Us", description: "Manchilui Training Institute gives young people in Zambia's Eastern Province a direct route into the clearing and forwarding trade, from Chipata near the Mwami border.", alternates: { canonical: "/about" } };
 
 const PILLARS = [
   { h: "Our Mission", p: "To train competent, honest clearing and forwarding professionals for Zambia's trade sector.", Icon: IconTarget },

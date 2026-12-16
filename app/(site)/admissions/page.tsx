@@ -3,7 +3,7 @@ import { IconCheck } from "@/components/Icons";
 import PageHeader from "@/components/PageHeader";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Admissions" };
+export const metadata = { title: "Admissions", description: "Apply online to Manchilui Training Institute. Entry requirements, documents to bring and the steps from application to registration.", alternates: { canonical: "/admissions" } };
 
 const DOCS = [
   "Grade 12 certificate or statement of results",

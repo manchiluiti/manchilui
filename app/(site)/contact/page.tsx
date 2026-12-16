@@ -3,7 +3,7 @@ import { IconClock, IconMail, IconPhone, IconPin } from "@/components/Icons";
 import PageHeader from "@/components/PageHeader";
 import { SITE } from "@/lib/site";
 
-export const metadata = { title: "Contact" };
+export const metadata = { title: "Contact", description: "Call, WhatsApp, email or visit Manchilui Training Institute in Eastrise, Chipata, Eastern Province, Zambia.", alternates: { canonical: "/contact" } };
 
 export default function Contact() {
   const tel = SITE.phone.replace(/\s/g, "");

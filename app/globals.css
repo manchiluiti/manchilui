@@ -688,3 +688,30 @@ a.tile:hover { border-color: var(--orange); box-shadow: 0 4px 12px rgba(0,0,0,.0
   .rep-table thead { display: table-header-group; }
   .rep-table tr { break-inside: avoid; }
 }
+
+/* Home: intake banner, careers, FAQ */
+.intake-bar { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; background: var(--orange); color: #fff; padding: 10px 16px; font-size: .95rem; text-align: center; }
+.intake-bar:hover { background: #EA580C; }
+.intake-bar .go { font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+.intake-bar .dot { width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0 rgba(255,255,255,.8); animation: pulse 1.8s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.75); } 70% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+@media (prefers-reduced-motion: reduce) { .intake-bar .dot { animation: none; } }
+.careers { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.careers li { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; font-weight: 600; color: var(--navy); }
+.careers li svg { color: var(--orange); flex-shrink: 0; }
+.faq { display: grid; gap: 12px; }
+.faq details { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 0 20px; }
+.faq summary { cursor: pointer; list-style: none; padding: 18px 28px 18px 0; font-weight: 700; color: var(--navy); position: relative; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 1.4rem; color: var(--orange); font-weight: 400; }
+.faq details[open] summary::after { content: "–"; }
+.faq details p { margin: 0 0 18px; color: var(--muted); line-height: 1.7; }
+.mapbox { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 9; background: #EEF1F7; }
+.mapbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.careers { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .careers { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 560px) {
+  .careers { grid-template-columns: 1fr; }
+  .intake-bar { gap: 4px 8px; padding: 8px 14px; font-size: .86rem; line-height: 1.4; }
+  .intake-bar .dot { display: none; }
+}

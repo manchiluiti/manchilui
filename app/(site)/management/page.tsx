@@ -1,6 +1,6 @@
 import PageHeader from "@/components/PageHeader";
 
-export const metadata = { title: "Management" };
+export const metadata = { title: "Management", description: "The people who run Manchilui Training Institute in Eastrise, Chipata.", alternates: { canonical: "/management" } };
 
 // Replace names as they are confirmed.
 const PEOPLE = [

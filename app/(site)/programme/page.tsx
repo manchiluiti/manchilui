@@ -4,7 +4,7 @@ import ManifestCard from "@/components/ManifestCard";
 import PageHeader from "@/components/PageHeader";
 import { IconCheck } from "@/components/Icons";
 
-export const metadata = { title: "The Programme" };
+export const metadata = { title: "The Programme", description: "The Diploma in Clearing and Forwarding: customs procedure, shipping documents, cargo handling and running your own agency. One year, full time, in Chipata.", alternates: { canonical: "/programme" } };
 
 const FACTS = [
   ["Award", "Diploma"],

@@ -9,6 +9,9 @@ export const SITE = {
   programme: "Diploma in Clearing & Forwarding",
 };
 
+/** Shown as a banner on the home page until the reporting date has passed. */
+export const NEXT_INTAKE = { name: "January 2027 intake", reports: "2027-01-11" };
+
 export const PAGES: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },

@@ -6,9 +6,9 @@ export const metadata = { title: "Management", description: "The people who run 
 // Add each person as their details come in. photo: a file in /public/team (portrait, 4:5).
 // email / phone: their own contacts; leave out to show the office's.
 const PEOPLE: Person[] = [
-  { name: "Madam Jere", role: "Director / Principal", photo: "/team/madam-jere.jpg" },
-  { name: "Mr Simon Phiri", role: "Training Manager, ICT", photo: "/team/simon-phiri.jpg" },
-  { name: "Mr P Chunga", role: "Lecturer", photo: "/team/p-chunga.jpg" },
+  { name: "Madam Jere", role: "Director / Principal", photo: "/team/madam-jere.jpg", email: "eliness.j@manchilui.com" },
+  { name: "Mr Simon Phiri", role: "Training Manager, ICT", photo: "/team/simon-phiri.jpg", email: "simon.p@manchilui.com" },
+  { name: "Mr Patrick Chunga", role: "Lecturer", photo: "/team/p-chunga.jpg", email: "patrick.c@manchilui.com" },
 ];
 
 export default function Management() {

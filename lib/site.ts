@@ -5,7 +5,7 @@ export const SITE = {
   phone: "+260 973 742 072",
   /** Portal help line (forgotten passwords, login problems). */
   supportPhone: "+260 970 615 997",
-  email: "info@manchilui.com",
+  email: "manchiluiti@gmail.com",
   programme: "Diploma in Clearing & Forwarding",
 };
 

@@ -84,8 +84,9 @@ export default async function Home() {
           <span className="go">Apply now →</span>
         </Link>
       )}
-      <section className="hero">
-        <div className="wrap hero-grid">
+      <section className="hero hero-full">
+        <HeroVisual />
+        <div className="wrap hero-text">
           <div className="anim-l">
             <p className="eyebrow">Practical • Focused • Career-ready</p>
             <h1>Your Career in Trade<br /><span>Starts Here.</span></h1>
@@ -94,11 +95,10 @@ export default async function Home() {
               shipping documents and cargo handling, the skills every border post and freight agency needs.
             </p>
             <div className="ctas">
-              <Link className="btn btn-navy" href="/admissions">Apply Now</Link>
-              <Link className="btn btn-outline" href="/programme">Learn More</Link>
+              <Link className="btn btn-orange" href="/admissions">Apply Now</Link>
+              <Link className="btn btn-ghost" href="/programme">Learn More</Link>
             </div>
           </div>
-          <HeroVisual />
         </div>
       </section>
 
